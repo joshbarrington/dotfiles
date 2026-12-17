@@ -80,6 +80,11 @@ printf "${YELLOW}Installing fish plugins${NC}\n"
 # bootstrap fisher; fish_plugins lists it, so update installs it for real
 fish -c 'curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher update'
 
+# Rex can't set its shell from init.lua: it's an app setting, so write it here
+if [[ "$(uname)" == "Darwin" ]]; then
+    defaults write com.superlogical.rex Workspace.terminalStartupCommand -string "$(brew --prefix)/bin/fish -l"
+fi
+
 printf "${YELLOW}Installing opencode integrations${NC}\n"
 while IFS= read -r cmd <&3; do
     bash -c "$cmd" || printf "${RED}Failed: %s${NC}\n" "$cmd"

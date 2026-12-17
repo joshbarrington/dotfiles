@@ -44,11 +44,6 @@ if status is-interactive
     set -g do --dry-run=client -o yaml
     set -g now --force --grace-period=0
 
-    # !k7 - bash file: env via bass, aliases are fish-compatible as-is
-    if test -f ~/.k7
-        functions -q bass; and bass source ~/.k7
-        grep '^alias ' ~/.k7 | source
-    end
 end
 
 # llm - plain `export X=y` lines, which fish understands
