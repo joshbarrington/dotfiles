@@ -21,4 +21,5 @@ commands/revdiff.md
 tools/revdiff.ts
 tools/launch-revdiff.sh
 plugins/revdiff-plan-review.ts
+plugins/revdiff/
 plugins/launch-plan-review.sh

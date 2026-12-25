@@ -2,7 +2,6 @@ return {
     'iamcco/markdown-preview.nvim',
     cmd = { 'MarkdownPreviewToggle', 'MarkdownPreview', 'MarkdownPreviewStop' },
     ft = { 'markdown' },
-    build = function()
-        vim.fn['mkdp#util#install']()
-    end,
+    -- a shell build, so lazy.nvim waits for the download to finish
+    build = 'cd app && ./install.sh',
 }

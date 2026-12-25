@@ -46,13 +46,33 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   pattern = '*',
 })
 
----@diagnostic disable-next-line: missing-fields
-require('nvim-treesitter.configs').setup {
-  ensure_installed = { 'go', 'lua', 'python', 'rust', 'tsx', 'typescript', 'markdown', 'yaml', 'toml', 'gomod' },
-  auto_install = true,
-  highlight = { enable = true },
-  indent = { enable = true },
-}
+-- Treesitter: needs the tree-sitter CLI and a C compiler to build parsers
+local treesitter = require 'nvim-treesitter'
+treesitter.install { 'go', 'lua', 'python', 'rust', 'tsx', 'typescript', 'markdown', 'yaml', 'toml', 'gomod' }
+
+local function start_treesitter(buf, lang)
+  if vim.api.nvim_buf_is_valid(buf) and pcall(vim.treesitter.start, buf, lang) then
+    vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+  end
+end
+
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('TreesitterStart', { clear = true }),
+  callback = function(args)
+    local lang = vim.treesitter.language.get_lang(args.match)
+    if not lang then
+      return
+    end
+    if vim.treesitter.language.add(lang) then
+      start_treesitter(args.buf, lang)
+    elseif vim.list_contains(treesitter.get_available(), lang) then
+      -- install missing parsers the first time a filetype is opened
+      treesitter.install(lang):await(vim.schedule_wrap(function()
+        start_treesitter(args.buf, lang)
+      end))
+    end
+  end,
+})
 
 -- Creates a user command named :RestartBlinkCmp
 vim.api.nvim_create_user_command('RestartBlinkCmp', function()

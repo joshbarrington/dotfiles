@@ -9,6 +9,7 @@ YELLOW='\033[0;33m'
 NC='\033[0m' # No Color
 
 set -e
+export HOMEBREW_NO_ASK=1 # don't stop to confirm installs
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 printf "${YELLOW}
@@ -53,7 +54,7 @@ load_brew() {
 install_prerequisites() {
     if [ "$PLATFORM" = arch ]; then
         # full upgrade: Arch doesn't support partial ones
-        sudo pacman -Syu --needed base-devel procps-ng curl file git
+        sudo pacman -Syu --needed --noconfirm base-devel procps-ng curl file git
     elif [ "$PLATFORM" = linux ] && has apt; then
         sudo apt update
         sudo apt install -y build-essential procps curl file git
@@ -83,12 +84,12 @@ brew_install() {
 }
 
 install_packages() {
-    local pkgs
+    local pkgs args
     if [ "$PLATFORM" != macos ]; then
         info "Installing native packages"
         pkgs=$(packages linux_installed_packages.common)
         if has pacman; then
-            sudo pacman -S --needed $pkgs $(packages linux_installed_packages.pacman)
+            sudo pacman -S --needed --noconfirm $pkgs $(packages linux_installed_packages.pacman)
         elif has apt; then
             sudo apt install -y $pkgs $(packages linux_installed_packages.apt)
         else
@@ -106,6 +107,11 @@ install_packages() {
         pkgs=$(packages homebrew_macos_packages)
         brew_install $pkgs
     fi
+
+    info "Installing uv tools"
+    while read -ra args <&3; do
+        uv tool install "${args[@]}" || warn "Failed: uv tool install ${args[*]}"
+    done 3< <(packages uv_tools)
 }
 
 # Essentials to be installed by hand on Ubuntu

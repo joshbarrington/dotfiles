@@ -23,6 +23,8 @@ for brew in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
     if (( $+commands[pacman] )); then
       path=(${path:#$HOMEBREW_PREFIX/(bin|sbin)} $HOMEBREW_PREFIX/{bin,sbin})
     fi
+    # rustup is keg-only, so cargo and rustc aren't linked into bin
+    [[ -d $HOMEBREW_PREFIX/opt/rustup/bin ]] && path+=($HOMEBREW_PREFIX/opt/rustup/bin)
     break
   fi
 done
