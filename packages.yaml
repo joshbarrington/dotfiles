@@ -81,6 +81,9 @@ homebrew_installed_packages:
 homebrew_macos_packages:
   - mas
   - rename
+# arguments for `uv tool install`; these land in ~/.local/bin
+uv_tools:
+  - --python 3.13 headroom-ai[mcp]  # MCP server used by opencode
 # run after stow; each writes its files into ~/.config/opencode
 opencode_integrations:
   - herdr integration install opencode

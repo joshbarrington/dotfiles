@@ -84,7 +84,7 @@ brew_install() {
 }
 
 install_packages() {
-    local pkgs
+    local pkgs args
     if [ "$PLATFORM" != macos ]; then
         info "Installing native packages"
         pkgs=$(packages linux_installed_packages.common)
@@ -107,6 +107,11 @@ install_packages() {
         pkgs=$(packages homebrew_macos_packages)
         brew_install $pkgs
     fi
+
+    info "Installing uv tools"
+    while read -ra args <&3; do
+        uv tool install "${args[@]}" || warn "Failed: uv tool install ${args[*]}"
+    done 3< <(packages uv_tools)
 }
 
 # Essentials to be installed by hand on Ubuntu
