@@ -92,21 +92,15 @@ homebrew_cask_apps:
   - alt-tab
   - audacity
   - audio-hijack
-  - balenaetcher
-  - beardedspice
   - calibre
-  - chromedriver
-  - chromium
   - claude
   - claude-code@latest
   - dash
-  - docker
   - docker-desktop
   - firefox@developer-edition
   - font-fira-code
   - font-fira-code-nerd-font
   - google-chrome
-  - handbrake
   - handbrake-app
   - iterm2
   - keepassxc
@@ -117,7 +111,6 @@ homebrew_cask_apps:
   - pgadmin4
   - plex-media-server
   - postman
-  - qbittorrent
   - rectangle
   - rekordbox
   - rocket-chat
@@ -132,8 +125,6 @@ homebrew_cask_apps:
   - vlc
   - wezterm
   - whatsapp
-  - whisky
-  - xld
 # only what has to be native; command-line tools belong in
 # homebrew_installed_packages
 linux_installed_packages:

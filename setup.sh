@@ -76,13 +76,15 @@ install_homebrew() {
     has yq || brew install yq
 }
 
-# One bad package makes brew reject the whole list, so fall back to one by one
+# One bad package makes brew reject the whole list, so fall back to one by one.
+# Pass --cask first to install casks
 brew_install() {
-    local pkg
-    brew install "$@" && return 0
+    local pkg flags=()
+    if [ "$1" = --cask ]; then flags=(--cask); shift; fi
+    brew install "${flags[@]}" "$@" && return 0
     warn "Some packages failed, retrying one at a time"
     for pkg in "$@"; do
-        brew install "$pkg" || warn "Failed: brew install $pkg"
+        brew install "${flags[@]}" "$pkg" || warn "Failed: brew install ${flags[*]} $pkg"
     done
 }
 
@@ -112,6 +114,9 @@ install_packages() {
     if [ "$PLATFORM" = macos ]; then
         pkgs=$(packages homebrew_macos_packages)
         brew_install $pkgs
+        info "Installing Homebrew casks"
+        pkgs=$(packages homebrew_cask_apps)
+        brew_install --cask $pkgs
     fi
 
     info "Installing uv tools"

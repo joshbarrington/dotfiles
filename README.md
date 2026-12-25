@@ -5,7 +5,7 @@
 #### Run startup
 `bash setup.sh`
 
-Works on macOS and Linux. Command-line tools come from Homebrew on both. Linux also installs a short list of native packages with pacman or apt: `common` for every distro, plus extras per package manager. The lists are in `packages.yaml`.
+Works on macOS and Linux. Command-line tools come from Homebrew on both. Linux also installs a short list of native packages with pacman or apt: `common` for every distro, plus extras per package manager. macOS also installs the apps in `homebrew_cask_apps`. The lists are in `packages.yaml`.
 
 `hyprland/` holds the desktop setup (Hyprland, Noctalia, fonts and icons). It's only linked when Hyprland is installed, and expects CachyOS's Hyprland + Noctalia edition. The wallpaper isn't included.
 
