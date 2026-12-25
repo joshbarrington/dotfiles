@@ -6,6 +6,8 @@ for brew in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew
         if command -q pacman
             fish_add_path --global --path --move --append $HOMEBREW_PREFIX/bin $HOMEBREW_PREFIX/sbin
         end
+        # rustup is keg-only, so cargo and rustc aren't linked into bin
+        fish_add_path --global --path --append $HOMEBREW_PREFIX/opt/rustup/bin
         break
     end
 end
