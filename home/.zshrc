@@ -15,32 +15,46 @@ export ZSH_COMPDUMP=$ZSH/cache/.zcompdump-$HOST
 
 source $ZSH/oh-my-zsh.sh
 
-case "$(uname -s)" in
-  Darwin) eval "$(/opt/homebrew/bin/brew shellenv)" ;;
-  Linux)  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)" ;;
-esac
+# Homebrew (macOS or Linux)
+for brew in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+  if [[ -x $brew ]]; then
+    eval "$($brew shellenv)"
+    # On Arch, system tools come first so AUR builds don't pick up brew's
+    if (( $+commands[pacman] )); then
+      path=(${path:#$HOMEBREW_PREFIX/(bin|sbin)} $HOMEBREW_PREFIX/{bin,sbin})
+    fi
+    break
+  fi
+done
+unset brew
 
 # Starship prompt
-eval "$(starship init zsh)"
+(( $+commands[starship] )) && eval "$(starship init zsh)"
 # Zoxide - intelligent cd
-eval "$(zoxide init zsh)"
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 
-# Brew zsh autosuggestions
-source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+# zsh plugins: Homebrew, Arch, then Debian/Ubuntu locations
+for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+  for dir in ${HOMEBREW_PREFIX:+$HOMEBREW_PREFIX/share} /usr/share/zsh/plugins /usr/share; do
+    if [[ -r $dir/$plugin/$plugin.zsh ]]; then
+      source $dir/$plugin/$plugin.zsh
+      break
+    fi
+  done
+done
+unset plugin dir
 
 # Set up fzf key bindings and fuzzy completion
-source <(fzf --zsh)
+(( $+commands[fzf] )) && source <(fzf --zsh)
 
 # aliases
-alias tree='tree -I "$(paste -d\| -s ~/.treeignore)"'
 alias lg='lazygit'
-alias cd='z' # cd to (z)oxide
+(( $+commands[zoxide] )) && alias cd='z' # cd to (z)oxide
 alias nv='nvim .'
 alias T='eza -T'
 
 # mise for version management
-eval "$(mise activate zsh)"
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
 
 # openrouter llm
 alias deepseek='llm -m deepseek'
@@ -54,4 +68,5 @@ DISABLE_MAGIC_FUNCTIONS="true"
 
 # Add Neovim Mason tools to PATH
 export PATH="$PATH:$HOME/.local/share/nvim/mason/bin"
-export PATH="/Users/jb/.codeaf/bin:$PATH" # codeaf installer
+export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.codeaf/bin:$PATH" # codeaf installer
