@@ -159,7 +159,7 @@ if has Hyprland; then
     info "Applying desktop theme"
     scripts/papirus-graphite.sh || warn "Failed: icon theme"
     if has gsettings; then
-        for setting in "font-name Inter 11" "document-font-name Inter 12" \
+        for setting in "font-name Inter 10" "document-font-name Inter 11" \
             "icon-theme Papirus-Graphite" "color-scheme prefer-dark" "accent-color slate"; do
             gsettings set org.gnome.desktop.interface "${setting%% *}" "${setting#* }" || warn "Failed: gsettings $setting"
         done
