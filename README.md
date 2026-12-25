@@ -7,6 +7,8 @@
 
 Works on macOS and Linux. Command-line tools come from Homebrew on both. Linux also installs a short list of native packages with pacman or apt: `common` for every distro, plus extras per package manager. The lists are in `packages.yaml`.
 
+`hyprland/` holds the desktop setup (Hyprland, Noctalia, fonts and icons). It's only linked when Hyprland is installed, and expects CachyOS's Hyprland + Noctalia edition. The wallpaper isn't included.
+
 Existing files that clash with the dotfiles are moved to `~/.dotfiles-backup/`.
 
 #### Sign in to GitHub

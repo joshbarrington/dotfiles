@@ -94,7 +94,7 @@ wezterm.on("format-window-title", function()
 end)
 
 -- Hyprland draws the borders, so drop the title bar there
-if not is_mac then
+if os.getenv("XDG_CURRENT_DESKTOP") == "Hyprland" then
 	config.window_decorations = "NONE"
 	config.window_padding = { left = 14, right = 14, top = 12, bottom = 12 }
 end
