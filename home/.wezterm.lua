@@ -93,6 +93,12 @@ wezterm.on("format-window-title", function()
 	return ""
 end)
 
+-- Hyprland draws the borders, so drop the title bar there
+if not is_mac then
+	config.window_decorations = "NONE"
+	config.window_padding = { left = 14, right = 14, top = 12, bottom = 12 }
+end
+
 config.font = wezterm.font("FiraCode Nerd Font Mono")
 config.font_size = 14
 config.harfbuzz_features = { "calt=0", "clig=0", "liga=0" }
