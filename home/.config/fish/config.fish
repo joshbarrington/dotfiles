@@ -1,8 +1,13 @@
-switch (uname -s)
-    case Darwin
-        /opt/homebrew/bin/brew shellenv | source
-    case Linux
-        /home/linuxbrew/.linuxbrew/bin/brew shellenv | source
+# Homebrew (macOS or Linux)
+for brew in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew
+    if test -x $brew
+        $brew shellenv | source
+        # On Arch, system tools come first so AUR builds don't pick up brew's
+        if command -q pacman
+            fish_add_path --global --path --move --append $HOMEBREW_PREFIX/bin $HOMEBREW_PREFIX/sbin
+        end
+        break
+    end
 end
 
 # Add Neovim Mason tools to PATH
@@ -18,13 +23,13 @@ if status is-interactive
     set -g fish_greeting
 
     # Starship prompt
-    starship init fish | source
+    command -q starship; and starship init fish | source
     # Zoxide - intelligent cd, replaces cd directly
-    zoxide init fish --cmd cd | source
+    command -q zoxide; and zoxide init fish --cmd cd | source
     # fzf key bindings and fuzzy completion
-    fzf --fish | source
+    command -q fzf; and fzf --fish | source
     # mise for version management
-    mise activate fish | source
+    command -q mise; and mise activate fish | source
 
     # abbreviations (expand inline on space)
     abbr -a lg lazygit
@@ -35,8 +40,6 @@ if status is-interactive
     abbr -a deepseek 'llm -m deepseek'
     abbr -a gemini-flash 'llm -m gemini-flash'
     abbr -a gemini-or 'llm -m gemini'
-
-    alias tree='tree -I (paste -d\| -s ~/.treeignore | string collect)'
 
     # kubernetes (CKAD exam shortcuts) - lists, so $do/$now expand to separate args
     alias k=kubectl

@@ -45,7 +45,6 @@ homebrew_installed_packages:
   - librdkafka
   - llm
   - lua
-  - mas
   - mise
   - neovim
   - node
@@ -78,6 +77,9 @@ homebrew_installed_packages:
   - zsh-autosuggestions
   - zsh-history-substring-search
   - zsh-syntax-highlighting
+# not available for Linux
+homebrew_macos_packages:
+  - mas
 # run after stow; each writes its files into ~/.config/opencode
 opencode_integrations:
   - herdr integration install opencode
@@ -128,13 +130,21 @@ homebrew_cask_apps:
   - whatsapp
   - whisky
   - xld
+# only what has to be native; command-line tools belong in
+# homebrew_installed_packages
 linux_installed_packages:
-  snap:
-    - keepassxc
-  apt:
-    - gnome-tweaks  # Set keybinding from caps<->esc
-    - sway
-    - waybar
+  # same name in every distro
+  common:
     - wl-clipboard
     - xclip
     - mkcert
+  # extras per package manager
+  pacman:
+    - fish
+    - zsh
+    - wezterm
+    - ttf-firacode-nerd
+  apt:
+    - gnome-tweaks  # Set keybinding from caps<->esc
+  snap:
+    - keepassxc

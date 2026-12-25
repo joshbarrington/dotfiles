@@ -6,29 +6,52 @@ if wezterm.config_builder then
 	config = wezterm.config_builder()
 end
 
--- zsh stays the login shell; fish is the interactive shell
-local brew_prefix = wezterm.target_triple:find("darwin") and "/opt/homebrew" or "/home/linuxbrew/.linuxbrew"
-config.default_prog = { brew_prefix .. "/bin/fish", "-l" }
+local is_mac = wezterm.target_triple:find("darwin") ~= nil
+
+-- zsh stays the login shell; fish is the interactive shell.
+-- GUI apps may not have Homebrew on PATH, so look for fish by full path first.
+local function find_fish()
+	for _, path in ipairs({
+		"/opt/homebrew/bin/fish",
+		"/usr/bin/fish",
+		"/home/linuxbrew/.linuxbrew/bin/fish",
+	}) do
+		local f = io.open(path, "r")
+		if f then
+			f:close()
+			return path
+		end
+	end
+	return "fish"
+end
+config.default_prog = { find_fish(), "-l" }
+
+-- CMD is SUPER on Linux, which the window manager owns, so use CTRL|SHIFT there
+local mods = is_mac and { main = "CMD", alt = "CMD|SHIFT", pane = "CMD|ALT", zoom = "CMD|SHIFT" }
+	or { main = "CTRL|SHIFT", alt = "CTRL|SHIFT|ALT", pane = "CTRL|SHIFT", zoom = "CTRL|SHIFT" }
 
 config.keys = {
 	-- Splitting and closing panes
-	{ key = "d", mods = "CMD", action = action.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
-	{ key = "d", mods = "CMD|SHIFT", action = action.SplitVertical({ domain = "CurrentPaneDomain" }) },
-	{ key = "w", mods = "CMD", action = action.CloseCurrentPane({ confirm = false }) },
+	{ key = "d", mods = mods.main, action = action.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
+	{ key = "d", mods = mods.alt, action = action.SplitVertical({ domain = "CurrentPaneDomain" }) },
+	{ key = "w", mods = mods.main, action = action.CloseCurrentPane({ confirm = false }) },
 	-- Selecting active pane
-	{ key = "LeftArrow", mods = "CMD|ALT", action = action.ActivatePaneDirection("Left") },
-	{ key = "RightArrow", mods = "CMD|ALT", action = action.ActivatePaneDirection("Right") },
-	{ key = "DownArrow", mods = "CMD|ALT", action = action.ActivatePaneDirection("Down") },
-	{ key = "UpArrow", mods = "CMD|ALT", action = action.ActivatePaneDirection("Up") },
+	{ key = "LeftArrow", mods = mods.pane, action = action.ActivatePaneDirection("Left") },
+	{ key = "RightArrow", mods = mods.pane, action = action.ActivatePaneDirection("Right") },
+	{ key = "DownArrow", mods = mods.pane, action = action.ActivatePaneDirection("Down") },
+	{ key = "UpArrow", mods = mods.pane, action = action.ActivatePaneDirection("Up") },
 	-- Maximise pane
-	{ key = "Enter", mods = "CMD|SHIFT", action = action.TogglePaneZoomState },
+	{ key = "Enter", mods = mods.zoom, action = action.TogglePaneZoomState },
 	-- Natural text editing
 	{ mods = "OPT", key = "LeftArrow", action = action.SendKey({ mods = "ALT", key = "b" }) },
 	{ mods = "OPT", key = "RightArrow", action = action.SendKey({ mods = "ALT", key = "f" }) },
-	{ mods = "CMD", key = "LeftArrow", action = action.SendKey({ mods = "CTRL", key = "a" }) },
-	{ mods = "CMD", key = "RightArrow", action = action.SendKey({ mods = "CTRL", key = "e" }) },
-	{ mods = "CMD", key = "Backspace", action = action.SendKey({ mods = "CTRL", key = "u" }) },
 }
+
+if is_mac then
+	for key, send in pairs({ LeftArrow = "a", RightArrow = "e", Backspace = "u" }) do
+		table.insert(config.keys, { mods = "CMD", key = key, action = action.SendKey({ mods = "CTRL", key = send }) })
+	end
+end
 
 config.color_scheme = "Gruvbox dark, hard (base16)"
 
