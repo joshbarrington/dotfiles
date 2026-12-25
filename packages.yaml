@@ -148,6 +148,10 @@ linux_installed_packages:
     - zsh
     - wezterm
     - ttf-firacode-nerd
+  # only when Hyprland is installed
+  hyprland:
+    - inter-font
+    - papirus-icon-theme
   apt:
     - gnome-tweaks  # Set keybinding from caps<->esc
   snap:

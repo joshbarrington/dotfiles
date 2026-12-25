@@ -33,6 +33,9 @@ case "$(uname -s)" in
     *) warn "Unsupported system: $(uname -s)"; exit 1 ;;
 esac
 info "Setting up for: $PLATFORM"
+# directories to stow; the desktop configs only make sense under Hyprland
+STOW_DIRS=(home)
+if has Hyprland; then STOW_DIRS+=(hyprland); fi
 sudo -v
 
 load_brew() {
@@ -90,6 +93,9 @@ install_packages() {
         pkgs=$(packages linux_installed_packages.common)
         if has pacman; then
             sudo pacman -S --needed --noconfirm $pkgs $(packages linux_installed_packages.pacman)
+            if has Hyprland; then
+                sudo pacman -S --needed --noconfirm $(packages linux_installed_packages.hyprland)
+            fi
         elif has apt; then
             sudo apt install -y $pkgs $(packages linux_installed_packages.apt)
         else
@@ -127,14 +133,14 @@ backup_conflicts() {
     local backup src target
     backup="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
     while IFS= read -r src; do
-        target="$HOME/${src#home/}"
+        target="$HOME/${src#*/}"
         # skip missing targets and ones already linked to this repo
         { [ -e "$target" ] || [ -L "$target" ]; } || continue
         [ "$target" -ef "$src" ] && continue
-        mkdir -p "$backup/$(dirname "${src#home/}")"
-        mv "$target" "$backup/${src#home/}"
+        mkdir -p "$backup/$(dirname "${src#*/}")"
+        mv "$target" "$backup/${src#*/}"
         info "Backed up $target to $backup"
-    done < <(git ls-files home | grep -v '/\.gitignore$')
+    done < <(git ls-files "${STOW_DIRS[@]}" | grep -v '/\.gitignore$')
 }
 
 info "Applying GNU Stow"
@@ -142,8 +148,27 @@ has stow || { warn "stow is missing, nothing was linked"; exit 1; }
 # real dirs so stow links files, not the dir (fisher writes plugins into fish,
 # Claude Code keeps credentials and state in .claude)
 mkdir -p ~/.config/fish ~/.claude
+if has Hyprland; then
+    # Noctalia writes generated colours next to these
+    mkdir -p ~/.config/{hypr,noctalia,gtk-3.0,qt6ct,xsettingsd}
+fi
 backup_conflicts
-stow -v -t "$HOME" home
+stow -v -t "$HOME" "${STOW_DIRS[@]}"
+
+if has Hyprland; then
+    info "Applying desktop theme"
+    scripts/papirus-graphite.sh || warn "Failed: icon theme"
+    if has gsettings; then
+        for setting in "font-name Inter 11" "document-font-name Inter 12" \
+            "icon-theme Papirus-Graphite" "color-scheme prefer-dark" "accent-color slate"; do
+            gsettings set org.gnome.desktop.interface "${setting%% *}" "${setting#* }" || warn "Failed: gsettings $setting"
+        done
+    fi
+    # not stowed: Noctalia rewrites the colours in kdeglobals
+    if has kwriteconfig6; then
+        kwriteconfig6 --file kdeglobals --group General --key TerminalApplication wezterm
+    fi
+fi
 
 info "Installing fish plugins"
 # bootstrap fisher; fish_plugins lists it, so update installs it for real
