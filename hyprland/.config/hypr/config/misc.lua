@@ -10,6 +10,11 @@ hl.config({
         col = {
             splash = "rgba(ffffffff)",
         },
+        -- plain black until Noctalia draws the wallpaper
+        disable_hyprland_logo = true,
+        disable_splash_rendering = true,
+        force_default_wallpaper = 0,
+        background_color = "rgba(000000ff)",
         middle_click_paste = false,
         enable_swallow = true,
         swallow_regex = "(kitty|ghostty|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal)",
