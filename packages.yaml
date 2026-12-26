@@ -141,6 +141,7 @@ linux_installed_packages:
     - ttf-firacode-nerd
   # only when Hyprland is installed
   hyprland:
+    - bibata-cursor-theme
     - inter-font
     - papirus-icon-theme
   apt:

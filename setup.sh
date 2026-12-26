@@ -166,7 +166,7 @@ if has Hyprland; then
     sudo scripts/hide-logos.sh || warn "Failed: hiding the boot and login logos"
     if has gsettings; then
         for setting in "font-name Inter 10" "document-font-name Inter 11" \
-            "icon-theme Papirus-Graphite" "color-scheme prefer-dark" "accent-color slate"; do
+            "icon-theme Papirus-Graphite" "cursor-theme Bibata-Original-Classic" "cursor-size 20" "color-scheme prefer-dark" "accent-color slate"; do
             gsettings set org.gnome.desktop.interface "${setting%% *}" "${setting#* }" || warn "Failed: gsettings $setting"
         done
     fi
