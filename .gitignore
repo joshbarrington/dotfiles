@@ -1,0 +1,4 @@
+# Rex: only track settings and themes, never anything it writes itself
+/home/.config/rex/*
+!/home/.config/rex/init.lua
+!/home/.config/rex/themes/
