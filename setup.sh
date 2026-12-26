@@ -174,6 +174,12 @@ if has Hyprland; then
     if has kwriteconfig6; then
         kwriteconfig6 --file kdeglobals --group General --key TerminalApplication wezterm
     fi
+    # not stowed: apps rewrite mimeapps.list
+    if has google-chrome-stable; then
+        { xdg-settings set default-web-browser google-chrome.desktop &&
+            xdg-mime default google-chrome.desktop text/html; } ||
+            warn "Failed: default browser"
+    fi
 fi
 
 info "Installing fish plugins"
