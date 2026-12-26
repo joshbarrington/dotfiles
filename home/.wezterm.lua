@@ -100,7 +100,7 @@ if os.getenv("XDG_CURRENT_DESKTOP") == "Hyprland" then
 end
 
 config.font = wezterm.font("FiraCode Nerd Font Mono")
-config.font_size = os.getenv("XDG_CURRENT_DESKTOP") == "Hyprland" and 12 or 14
+config.font_size = os.getenv("XDG_CURRENT_DESKTOP") == "Hyprland" and 11 or 13
 config.harfbuzz_features = { "calt=0", "clig=0", "liga=0" }
 config.default_cursor_style = 'SteadyBlock'
 
