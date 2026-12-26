@@ -163,6 +163,7 @@ stow -v -t "$HOME" "${STOW_DIRS[@]}"
 if has Hyprland; then
     info "Applying desktop theme"
     scripts/papirus-graphite.sh || warn "Failed: icon theme"
+    sudo scripts/hide-logos.sh || warn "Failed: hiding the boot and login logos"
     if has gsettings; then
         for setting in "font-name Inter 10" "document-font-name Inter 11" \
             "icon-theme Papirus-Graphite" "color-scheme prefer-dark" "accent-color slate"; do
